@@ -42,10 +42,10 @@ class MossVLRealtimeScheduleBatch(ScheduleBatch):
     def from_batch(cls, batch: ScheduleBatch) -> MossVLRealtimeScheduleBatch:
         if isinstance(batch, cls):
             return batch
-        # Initial text prefill comes from the upstream planner. Preserve all
-        # its tensors and dynamic metadata when installing realtime hooks.
+        # The scheduler can still hold the original batch. Share rebindings
+        # of reqs and tensors too, since filter_batch mutates sampling_info in place.
         converted = cls(reqs=batch.reqs)
-        converted.__dict__.update(vars(batch))
+        converted.__dict__ = vars(batch)
         return converted
 
     def copy(self) -> ScheduleBatch:

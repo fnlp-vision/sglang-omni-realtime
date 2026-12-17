@@ -2781,12 +2781,17 @@ class OmniScheduler:
 def _remove_from_batch(batch: Any, request_id: str) -> None:
     if batch is None:
         return
-    remaining_reqs = []
-    for req in batch.reqs:
+    keep_indices = []
+    for i, req in enumerate(batch.reqs):
         if req.rid == request_id:
             _detach_request_data(req)
         else:
-            remaining_reqs.append(req)
-    batch.reqs = remaining_reqs
-    if not batch.reqs:
-        batch.batch_is_full = False
+            keep_indices.append(i)
+    if len(keep_indices) == len(batch.reqs):
+        return
+    if getattr(batch, "seq_lens", None) is None:
+        # ScheduleBatch.copy() omits the tensors needed by filter_batch().
+        batch.reqs = [batch.reqs[i] for i in keep_indices]
+    else:
+        batch.filter_batch(keep_indices=keep_indices)
+    batch.batch_is_full = False
