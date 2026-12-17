@@ -635,6 +635,156 @@ def test_omni_scheduler_fast_path_drops_retracted_req() -> None:
     assert freed == []
 
 
+@pytest.fixture(name="scheduler")
+def _abort_scheduler(monkeypatch):
+    scheduler = _construct_omni_scheduler(monkeypatch)
+    scheduler._release_request_kv_cache = lambda req: None
+    return scheduler
+
+
+def _running_batch(size):
+    from sglang.srt.sampling.sampling_batch_info import SamplingBatchInfo
+
+    rows = torch.arange(1, size + 1)
+    return omni_scheduler_module.ScheduleBatch(
+        reqs=[
+            SimpleNamespace(
+                rid=f"req-{i}",
+                req_pool_idx=i,
+                kv=SimpleNamespace(kv_allocated_len=0),
+                return_logprob=False,
+                grammar=None,
+                _omni_data=object(),
+            )
+            for i in rows.tolist()
+        ],
+        batch_is_full=True,
+        device="cpu",
+        model_config=SimpleNamespace(is_encoder_decoder=True),
+        req_pool_indices=rows,
+        req_pool_indices_cpu=rows.clone(),
+        seq_lens=rows + 10,
+        seq_lens_cpu=rows + 10,
+        orig_seq_lens=rows + 20,
+        encoder_lens=rows + 30,
+        encoder_lens_cpu=(rows + 30).tolist(),
+        sampling_info=SamplingBatchInfo(
+            temperatures=rows.float(),
+            top_ps=None,
+            top_ks=None,
+            min_ps=None,
+            is_all_greedy=False,
+            is_any_greedy=False,
+            need_top_p_sampling=False,
+            need_top_k_sampling=False,
+            need_min_p_sampling=False,
+            vocab_size=32,
+            penalizer_orchestrator=SimpleNamespace(filter=lambda indices: None),
+        ),
+    )
+
+
+@pytest.mark.parametrize("removed", [1, 2, 3])
+def test_immediate_abort_keeps_batch_rows_aligned(scheduler, removed):
+    batch = scheduler.running_batch = _running_batch(3)
+    aborted = batch.reqs[removed - 1]
+
+    scheduler.abort(aborted.rid, defer_running_cleanup=False)
+
+    keep = [i for i in (1, 2, 3) if i != removed]
+    assert aborted._omni_data is None
+    assert [req.rid for req in batch.reqs] == [f"req-{i}" for i in keep]
+    assert (
+        batch.req_pool_indices.tolist() == batch.req_pool_indices_cpu.tolist() == keep
+    )
+    assert (
+        batch.seq_lens.tolist() == batch.seq_lens_cpu.tolist() == [i + 10 for i in keep]
+    )
+    assert batch.orig_seq_lens.tolist() == [i + 20 for i in keep]
+    assert (
+        batch.encoder_lens.tolist() == batch.encoder_lens_cpu == [i + 30 for i in keep]
+    )
+    assert batch.sampling_info.temperatures.tolist() == keep
+    assert batch.batch_is_full is False
+
+
+def test_immediate_abort_decode_skips_released_rows(scheduler, monkeypatch):
+    from sglang.srt.mem_cache import allocation
+
+    batch = scheduler.running_batch = _running_batch(12)
+    released = []
+    scheduler._release_request_kv_cache = lambda req: released.append(req.req_pool_idx)
+    table = torch.full((13, 65), -1, dtype=torch.int32)
+    batch.req_to_token_pool = SimpleNamespace(write=table.__setitem__)
+    batch.maybe_evict_swa = lambda: None
+    monkeypatch.setattr(allocation, "_alloc_page_size", lambda batch: 1)
+    monkeypatch.setattr(
+        allocation, "alloc_token_slots", lambda cache, n: torch.arange(1, n + 1)
+    )
+
+    for i in range(1, 12):
+        scheduler.abort(f"req-{i}", defer_running_cleanup=False)
+
+    assert released == list(range(1, 12))
+    assert [req.rid for req in batch.reqs] == ["req-12"]
+    slots = allocation.alloc_for_decode(batch, token_per_req=1)
+    assert slots.numel() == 1
+    assert table[12, 64] == slots[0]
+    assert (table[released] == -1).all()
+
+
+def test_immediate_abort_leaves_unrelated_full_batch_unchanged(scheduler):
+    batch = scheduler.running_batch = _running_batch(2)
+    reqs = batch.reqs
+
+    scheduler.abort("missing", defer_running_cleanup=False)
+
+    assert batch.reqs is reqs
+    assert batch.batch_is_full is True
+
+
+def test_immediate_abort_empties_running_batch(scheduler):
+    batch = scheduler.running_batch = _running_batch(1)
+
+    scheduler.abort("req-1", defer_running_cleanup=False)
+
+    assert scheduler.running_batch is batch
+    assert batch.is_empty()
+    assert batch.batch_is_full is False
+
+
+def test_immediate_abort_only_trims_snapshot_requests(scheduler):
+    batch = scheduler.running_batch = _running_batch(2)
+    snapshot = batch.copy()
+    scheduler._async_pending = (snapshot, None, None)
+
+    scheduler.abort("req-1", defer_running_cleanup=False)
+
+    assert [req.rid for req in snapshot.reqs] == ["req-2"]
+    assert snapshot.seq_lens is None
+    assert snapshot.req_pool_indices.tolist() == [1, 2]
+
+
+def test_immediate_abort_filters_shared_realtime_batch_once(scheduler):
+    from sglang_omni.models.moss_vl_realtime.batch_adapter import (
+        MossVLRealtimeScheduleBatch,
+    )
+
+    source = scheduler.cur_batch = _running_batch(3)
+    wrapper = MossVLRealtimeScheduleBatch.from_batch(source)
+    scheduler.running_batch = wrapper
+    scheduler.last_batch = wrapper
+    assert wrapper.sampling_info is source.sampling_info
+
+    scheduler.abort("req-2", defer_running_cleanup=False)
+
+    for batch in (wrapper, source):
+        assert [req.rid for req in batch.reqs] == ["req-1", "req-3"]
+        assert batch.req_pool_indices.tolist() == [1, 3]
+        assert batch.sampling_info.temperatures.tolist() == [1, 3]
+        assert batch.batch_is_full is False
+
+
 def test_omni_scheduler_abort_propagates_immediate_kv_cleanup_failure(
     monkeypatch,
 ) -> None:
