@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.1.1" />
-    <meta name="docbuild:last-update" content="Sep 21, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 17, 2026"/>
   
     
     <script src="../_static/searchtools.js"></script>
@@ -530,7 +530,7 @@
                 <article class="bd-article">
                   
   <section class="tex2jax_ignore mathjax_ignore" id="installation-intel-xpu">
-<h1>🚀 Installation — Intel XPU<a class="headerlink" href="#installation-intel-xpu" title="Link to this heading">#</a></h1>
+<span id="-installation--intel-xpu"></span><h1>🚀 Installation — Intel XPU<a class="headerlink" href="#installation-intel-xpu" title="Link to this heading">#</a></h1>
 <p>Installs <code class="docutils literal notranslate"><span class="pre">sglang-omni</span></code> for <strong>Intel GPUs (XPU)</strong>. The default
 <a class="reference internal" href="installation.html"><span class="std std-doc">installation</span></a> pins CUDA-only wheels and would clobber a <code class="docutils literal notranslate"><span class="pre">torch+xpu</span></code> stack.
 Mirroring upstream SGLang (<a class="reference external" href="https://docs.sglang.io/docs/hardware-platforms/xpu">Intel XPU docs</a>,
@@ -565,7 +565,7 @@ for the oneAPI caveat.</p></li>
 </ul>
 </section>
 <section id="option-a-docker">
-<h2>🐳 Option A: Docker<a class="headerlink" href="#option-a-docker" title="Link to this heading">#</a></h2>
+<span id="-option-a-docker"></span><h2>🐳 Option A: Docker<a class="headerlink" href="#option-a-docker" title="Link to this heading">#</a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>build<span class="w"> </span>-f<span class="w"> </span>docker/xpu.Dockerfile<span class="w"> </span>-t<span class="w"> </span>sglang-omni:xpu<span class="w"> </span>.
 docker<span class="w"> </span>run<span class="w"> </span>-it<span class="w"> </span>--device<span class="w"> </span>/dev/dri<span class="w"> </span>--shm-size<span class="w"> </span>32g<span class="w"> </span>--ipc<span class="w"> </span>host<span class="w"> </span>--network<span class="w"> </span>host<span class="w"> </span>sglang-omni:xpu
 </pre></div>
@@ -582,7 +582,7 @@ are reproducible by default. Override it only to move deliberately:</p>
 </div>
 </section>
 <section id="option-b-install-into-an-existing-xpu-env-recommended-here">
-<h2>🛠️ Option B: Install into an existing XPU env (recommended here)<a class="headerlink" href="#option-b-install-into-an-existing-xpu-env-recommended-here" title="Link to this heading">#</a></h2>
+<span id="-option-b-install-into-an-existing-xpu-env-recommended-here"></span><h2>🛠️ Option B: Install into an existing XPU env (recommended here)<a class="headerlink" href="#option-b-install-into-an-existing-xpu-env-recommended-here" title="Link to this heading">#</a></h2>
 <p>The helper swaps in <code class="docutils literal notranslate"><span class="pre">pyproject_xpu.toml</span></code>, installs with the XPU index, then restores the CUDA one:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>git@github.com:sgl-project/sglang-omni.git
 <span class="nb">cd</span><span class="w"> </span>sglang-omni
@@ -806,7 +806,7 @@ By SGLang-Omni Team
   
   <div class="footer-item">
     <p class="last-updated">
-  Last updated on Sep 21, 2026.
+  Last updated on Dec 17, 2026.
   <br/>
 </p>
   </div>

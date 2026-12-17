@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.1.1" />
-    <meta name="docbuild:last-update" content="Sep 21, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 17, 2026"/>
   
     
     <script src="../_static/searchtools.js"></script>
@@ -597,7 +597,7 @@ single-consumer shared-memory frame lifecycle stays intact. A custom
 <code class="docutils literal notranslate"><span class="pre">frame_resolver</span></code> (the scheduler’s Python parameter) is likewise executed only
 on rank 0 under TP.</p>
 <section id="data-parallel-replicas-dp-size">
-<h3>Data-parallel replicas (<code class="docutils literal notranslate"><span class="pre">--dp-size</span></code>)<a class="headerlink" href="#data-parallel-replicas-dp-size" title="Link to this heading">#</a></h3>
+<span id="data-parallel-replicas---dp-size"></span><h3>Data-parallel replicas (<code class="docutils literal notranslate"><span class="pre">--dp-size</span></code>)<a class="headerlink" href="#data-parallel-replicas-dp-size" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">--dp-size</span> <span class="pre">N</span></code> replicates the realtime engine into N independent replicas
 inside one process set. Replicas do not share KV or scheduling state: each
 replica is its own TP group and owns <code class="docutils literal notranslate"><span class="pre">--tp-size</span></code> GPUs, so deployment requires
@@ -1069,7 +1069,7 @@ By SGLang-Omni Team
   
   <div class="footer-item">
     <p class="last-updated">
-  Last updated on Sep 21, 2026.
+  Last updated on Dec 17, 2026.
   <br/>
 </p>
   </div>

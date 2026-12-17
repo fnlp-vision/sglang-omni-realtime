@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.1.1" />
-    <meta name="docbuild:last-update" content="Sep 21, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 17, 2026"/>
   
     
     <script src="../_static/searchtools.js"></script>
@@ -519,9 +519,9 @@
                 <article class="bd-article">
                   
   <section class="tex2jax_ignore mathjax_ignore" id="moss-vl-realtime">
-<h1>MOSS-VL Realtime 容量规划<a class="headerlink" href="#moss-vl-realtime" title="Link to this heading">#</a></h1>
+<span id="moss-vl-realtime-容量规划"></span><h1>MOSS-VL Realtime 容量规划<a class="headerlink" href="#moss-vl-realtime" title="Link to this heading">#</a></h1>
 <section id="id1">
-<h2>推荐起点<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<span id="推荐起点"></span><h2>推荐起点<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
 <p>使用 <code class="docutils literal notranslate"><span class="pre">deployment/moss_vl_realtime/start.sh</span></code> 启动单卡实例时，默认 4 个会话、
 128K context、<code class="docutils literal notranslate"><span class="pre">mem_fraction_static=0.5</span></code>，开启 60 秒原始视觉 KV 滑窗，关闭 pooling。
 参数由 <a class="reference download internal" download="" href="../_downloads/cfb3803cced7b077a2f72be2086daec3/config.json"><span class="xref download myst">config.json</span></a> 管理。</p>
@@ -548,7 +548,7 @@
 不是任何输入长度下的并发保证。会话满额返回 <code class="docutils literal notranslate"><span class="pre">session_capacity_exceeded</span></code>。</p>
 </section>
 <section id="id2">
-<h2>显存组成<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<span id="显存组成"></span><h2>显存组成<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
 <p>模型权重由实例共享；每个会话有自己的文本/视觉 KV 映射和状态。
 显存还包含 CUDA Graph、临时计算缓冲和分配器保留空间。</p>
 <ul class="simple">
@@ -561,7 +561,7 @@
 80 GB 级别是容量参考目标，测试结果以明确的硬件、输入和参数为条件。</p>
 </section>
 <section id="id3">
-<h2>长会话<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<span id="长会话"></span><h2>长会话<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
 <p>视觉滑窗只回收较早帧的物理视觉 KV，不会清除历史 token 位置；文本 KV 也会持续增长。
 接近 context 上限时，客户端需要创建新会话。跨 context 保留交互记忆由 Demo 的 memory
 rollover 负责，不是本后端自动执行的功能。</p>
@@ -572,7 +572,7 @@ rollover 负责，不是本后端自动执行的功能。</p>
 纯 VLM 的吞吐结果不能直接替代整条应用链路的容量评估。</p>
 </section>
 <section id="id4">
-<h2>扩容<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<span id="扩容"></span><h2>扩容<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
 <p>先在目标输入规格下运行<a class="reference external" href="https://github.com/fnlp-vision/sglang-omni-realtime/blob/main/deployment/moss_vl_realtime/README.md">实时多路测试</a>，
 观察每路 TPS、首段可见文本 TTFT、待处理事件和显存峰值，再决定扩容方式：
 增加单实例会话数（<code class="docutils literal notranslate"><span class="pre">--max-running-requests</span></code>）、使用 TP、用原生 <code class="docutils literal notranslate"><span class="pre">--dp-size</span></code> 起多副本，
@@ -673,7 +673,7 @@ By SGLang-Omni Team
   
   <div class="footer-item">
     <p class="last-updated">
-  Last updated on Sep 21, 2026.
+  Last updated on Dec 17, 2026.
   <br/>
 </p>
   </div>

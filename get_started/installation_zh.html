@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.1.1" />
-    <meta name="docbuild:last-update" content="Sep 21, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 17, 2026"/>
   
     
     <script src="../_static/searchtools.js"></script>
@@ -521,11 +521,11 @@
                 <article class="bd-article">
                   
   <section class="tex2jax_ignore mathjax_ignore" id="id1">
-<h1>安装指南<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<span id="安装指南"></span><h1>安装指南<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
 <p><a class="reference internal" href="installation.html"><span class="std std-doc">English</span></a> | <strong>简体中文</strong></p>
 <p>本页用于独立部署 MOSS-VL Realtime 推理后端。需要完整浏览器、语音和 memory 时，使用 <a class="reference external" href="https://github.com/fnlp-vision/MOSS-VL-Realtime_Demo/blob/main/deployment/repro/README.md">Demo 安装器</a>，无需再执行本页安装步骤。</p>
 <section id="id2">
-<h2>系统准备<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<span id="系统准备"></span><h2>系统准备<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>项目</p></th>
@@ -557,7 +557,7 @@ sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w
 <p>确认 Python 3.12 可用，并安装 <a class="reference external" href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>。驱动由管理员准备，以下命令不会修改系统 CUDA。</p>
 </section>
 <section id="id3">
-<h2>安装后端<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<span id="安装后端"></span><h2>安装后端<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
 <p>尚无源码时先克隆仓库：</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/fnlp-vision/sglang-omni-realtime.git
 <span class="nb">cd</span><span class="w"> </span>sglang-omni-realtime
@@ -598,7 +598,7 @@ uv<span class="w"> </span>pip<span class="w"> </span>check
 </div>
 </section>
 <section id="id4">
-<h2>下载模型<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<span id="下载模型"></span><h2>下载模型<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">MODEL_PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/models/MOSS-VL-Realtime-SGLANG"</span>
 hf<span class="w"> </span>download<span class="w"> </span>OpenMOSS-Team/MOSS-VL-Realtime-SGLANG<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--local-dir<span class="w"> </span><span class="s2">"</span><span class="nv">$MODEL_PATH</span><span class="s2">"</span>
@@ -608,7 +608,7 @@ hf<span class="w"> </span>download<span class="w"> </span>OpenMOSS-Team/MOSS-VL-
 <p><code class="docutils literal notranslate"><span class="pre">MODEL_PATH</span></code> 也可以指向完整的 Hugging Face 缓存快照。权重软链接应指向存在且非空的文件；权重索引中的分片名须为相对路径，不能包含 <code class="docutils literal notranslate"><span class="pre">..</span></code>。</p>
 </section>
 <section id="id5">
-<h2>配置工具链并启动<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<span id="配置工具链并启动"></span><h2>配置工具链并启动<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
 <p>在启动终端中执行以下命令。重新打开终端后也需激活环境并设置工具链：</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
 <span class="nb">export</span><span class="w"> </span><span class="nv">CUDA_HOME</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>python<span class="w"> </span>deployment/repro/cuda_toolkit.py<span class="k">)</span><span class="s2">"</span>
@@ -622,12 +622,12 @@ bash<span class="w"> </span>deployment/moss_vl_realtime/start.sh<span class="w">
 <p>自检不加载模型权重；无 GPU 时可加 <code class="docutils literal notranslate"><span class="pre">--no-gpu</span></code>，但不能据此认定 GPU 部署通过。首次启动需要编译与视觉预热，等待 <code class="docutils literal notranslate"><span class="pre">/health</span></code> 就绪后按<a class="reference external" href="https://github.com/fnlp-vision/sglang-omni-realtime/blob/main/README_zh.md#%E8%B0%83%E7%94%A8%E7%A4%BA%E4%BE%8B">中文 README</a>运行实际请求。</p>
 </section>
 <section id="id6">
-<h2>版本与更新<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<span id="版本与更新"></span><h2>版本与更新<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
 <p>配套仓库与运行依赖见 <a class="reference external" href="https://github.com/fnlp-vision/MOSS-VL-Realtime_Demo/blob/main/README_zh.md#%E5%85%BC%E5%AE%B9%E6%80%A7%E4%B8%8E%E6%9B%B4%E6%96%B0">Demo README</a>。不固定源码或模型提交。更新前停止服务，使用 <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">pull</span> <span class="pre">--ff-only</span></code> 更新代码后重新安装依赖锁；完整模型下载到新目录，验证后再切换 <code class="docutils literal notranslate"><span class="pre">MODEL_PATH</span></code>，不要把不同版本文件混在一起。</p>
 <p>升级代码、模型或依赖后，需要重新验证；不要只替换模型目录里的个别自定义文件。旧版 Transformers 4.57 参考实现不用于此后端环境。</p>
 </section>
 <section id="id7">
-<h2>常见问题<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
+<span id="常见问题"></span><h2>常见问题<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>现象</p></th>
@@ -749,7 +749,7 @@ By SGLang-Omni Team
   
   <div class="footer-item">
     <p class="last-updated">
-  Last updated on Sep 21, 2026.
+  Last updated on Dec 17, 2026.
   <br/>
 </p>
   </div>
