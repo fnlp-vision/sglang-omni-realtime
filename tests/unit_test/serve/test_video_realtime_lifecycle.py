@@ -13,6 +13,7 @@ from starlette.websockets import WebSocketState
 
 import sglang_omni.serve.video_realtime as video_realtime
 from sglang_omni.client.types import GenerateChunk
+from sglang_omni.models.moss_vl_realtime.frame_store import resolve_shared_memory_frame
 from sglang_omni.serve.openai_api import create_app
 from sglang_omni.serve.video_realtime import VideoRealtimeSessionManager
 
@@ -129,7 +130,7 @@ async def until(predicate):
 
 
 @asynccontextmanager
-async def opened(*, configure_timeout_s=180, client=None):
+async def opened(*, configure_timeout_s=180, client=None, session_factory=None):
     client = client or PendingClient()
     socket = Socket()
     manager = VideoRealtimeSessionManager(
@@ -138,7 +139,7 @@ async def opened(*, configure_timeout_s=180, client=None):
         max_sessions=1,
         configure_timeout_s=configure_timeout_s,
     )
-    session = manager.open(socket)
+    session = manager.open(socket, session_factory=session_factory)
 
     async def serve():
         try:
@@ -259,6 +260,45 @@ async def test_cancelled_scope_completes_cleanup(protocol, abort_mode):
         await manager.close(replacement.session_id)
     finally:
         manager.frame_store.close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("protocol", ["v1", "v2"])
+async def test_idle_socket_releases_frame_bytes_after_handoff(protocol):
+    from functools import partial
+
+    from vl_api_adapter.adapter.session import V2Session
+
+    released = asyncio.Event()
+
+    class FrameBytes(bytes):
+        def __del__(self):
+            released.set()
+
+    factory = (
+        partial(V2Session, context_limit=131072, accounting_stage="test")
+        if protocol == "v2"
+        else None
+    )
+    async with opened(session_factory=factory) as (session, socket, client, _, task):
+        session.configured = session.ready = True
+        socket.submit(
+            dict(type="input.frame", seq_no=0, timestamp=0, mime_type="image/png")
+        )
+        await until(lambda: any(e["type"] == "input.frame.ready" for e in socket.sent))
+        image = BytesIO()
+        Image.new("RGB", (2, 2)).save(image, format="PNG")
+        socket.submit(FrameBytes(image.getvalue()))
+        await until(
+            lambda: any(e["type"] == "input.frame.accepted" for e in socket.sent)
+        )
+
+        # Keep the session open and the shared-memory frame outstanding. Neither
+        # input loop should need another message to release the WebSocket bytes.
+        assert not task.done()
+        assert released.is_set()
+        with resolve_shared_memory_frame(client.updates[0]["frame_ref"]) as decoded:
+            assert decoded.size == (2, 2)
 
 
 @pytest.mark.parametrize("action", ["abort", "disconnect"])

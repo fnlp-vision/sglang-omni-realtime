@@ -292,6 +292,9 @@ class VideoRealtimeSession:
 
     async def _receive_inputs(self, inputs: asyncio.Queue) -> None:
         while not self.closed:
+            # The next receive may wait indefinitely. Release both references
+            # to the previous frame once it belongs to the input queue.
+            message = payload = None
             timeout = (
                 None
                 if self.configured
@@ -372,6 +375,8 @@ class VideoRealtimeSession:
             except (TypeError, ValidationError, ValueError, RuntimeError) as exc:
                 await self.send_error_safely(str(exc), code="invalid_request")
             finally:
+                # Do not keep the WebSocket buffer alive while waiting for more input.
+                del payload
                 inputs.task_done()
 
     async def handle_json(self, payload: dict[str, Any]) -> None:
