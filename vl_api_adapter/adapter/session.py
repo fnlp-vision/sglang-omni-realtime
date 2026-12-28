@@ -255,6 +255,9 @@ class V2Session(VideoRealtimeSession):
 
     async def _receive_inputs(self, inputs):
         while not self.closed:
+            # The next receive may wait indefinitely. Release both references
+            # to the previous frame once it belongs to the input queue.
+            message = payload = None
             remaining = (
                 None
                 if self.configured
@@ -279,7 +282,7 @@ class V2Session(VideoRealtimeSession):
                 return
             if message["type"] != "websocket.receive":
                 continue
-            kind, payload = None, None
+            kind = None
             try:
                 if message.get("bytes") is not None:
                     kind, payload = "bytes", message["bytes"]
@@ -353,6 +356,8 @@ class V2Session(VideoRealtimeSession):
                 self.closed = True
                 return
             finally:
+                # Do not keep the WebSocket buffer alive while waiting for more input.
+                del payload
                 inputs.task_done()
 
     async def handle_json(self, payload):
